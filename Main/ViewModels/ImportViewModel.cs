@@ -90,6 +90,7 @@ namespace Main.ViewModels
                 // directories[0] = /data/user/0/com.jelosperone.partitions/files/Documents/tmp/duet
                 foreach (var directory in directories)
                 {
+#if VERSION1
                     var subdirectories = Directory.GetDirectories(directory, "*");
                     if (subdirectories.Any())
                     {
@@ -103,6 +104,14 @@ namespace Main.ViewModels
                             }
                         }
                     }
+#else
+                    var files = Directory.GetFiles(directory, "*");
+                    if (files.Any())
+                    {
+                        await Business.Partition.Import(files, Tags.Where(t => t.IsSelected).Select(_ => _.Item));
+                        nbr++;
+                    }
+#endif
                 }
                 Directory.Delete(Business.Appli.Instance.TmpPath, recursive: true);
                 Directory.CreateDirectory(Business.Appli.Instance.TmpPath);
